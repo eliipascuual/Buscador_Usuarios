@@ -1,6 +1,7 @@
 import './App.css';
 import Header from './Header';
 import Resultados from './Resultados';
+import Formulario from './Formulario';
 import { useState } from "react";
 import { mock1 } from "./constants/users.js";
 import CONFIG from "./config/config";
@@ -8,6 +9,7 @@ import CONFIG from "./config/config";
 function App() {
   const [query, setQuery] = useState("");
   const [resultado, setResultado] = useState(null);
+  const [error, setError] = useState(null);
 
   const callServer = async (param) => {
     console.log("CLICK!");
@@ -23,11 +25,14 @@ function App() {
         const data = await response.json();
         console.log(data);
         setResultado(data.users);
+        setError(null);
       } catch (error) {
         console.log(error);
+        setError({ description: error.message });
       }
     } else {
       setResultado(mock1.users);
+      setError(null);
     }
   };
 
@@ -35,15 +40,9 @@ function App() {
     <div id="main">
       <Header />
       <h2 id="buscador">Buscador de usuarios</h2>
-      <input
-        type="text"
-        id="query"
-        value={query}
-        onChange={e => setQuery(e.target.value)}
-        placeholder="Texto a buscar"
-      />
-      <button id="botonsearch" onClick={() => callServer()}>Buscar</button>
+      <Formulario contenido={query} setContenido={setQuery} callServer={callServer} />
       <button id="botonall" onClick={() => callServer("all")}>Buscar Todos</button>
+      {error && <h1>Ha habido un error: {error.description}</h1>}
       {resultado && <Resultados resultado={resultado} />}
     </div>
   );
